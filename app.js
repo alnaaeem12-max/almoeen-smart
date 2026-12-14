@@ -75,6 +75,10 @@ $("chapters").innerHTML=lesson.sections.map((s,i)=>lesson.id===6?window.ATTR_HTM
 const pool=createPool(lesson,window.ATTR_Q||[]);
 $("poolCount").textContent=pool.length+" صيغة تدريبية";
 $("lessonHistoryContent").innerHTML=historyMarkup(lesson);
+if(window.AlmoeenVisuals){
+lesson.sections.forEach(([g])=>{const section=document.getElementById(g);if(section)section.insertAdjacentHTML("beforeend",window.AlmoeenVisuals.render(lesson.id,g));});
+$("chapters").insertAdjacentHTML("afterend",window.AlmoeenVisuals.summary(lesson.id));
+}
 $("quizName").textContent="اختبار "+lesson.title;
 const form=$("quizForm"),results=$("results");let questions=[],repair=false,submitted=false;
 const groupName=g=>lesson.sections.find(s=>s[0]===g)?.[1]||g;
@@ -105,7 +109,7 @@ submitted=true;$("error").textContent="";let right=0,total=0,by={},details="";
 questions.forEach((q,i)=>{
 const pending=q.t==="essay",picked=q.options?q.options[Number(ans[i])]:ans[i],ok=!pending&&(q.t==="fill"?matches(q,picked):picked===q.answer);
 if(!pending){total++;right+=Number(ok);by[q.g]??={right:0,total:0};by[q.g].total++;by[q.g].right+=Number(ok);}
-details+=`<article class="q ${pending?"pending":ok?"correct":"wrong"}"><h3>${i+1}. ${esc(q.q)}</h3><p class="${pending?"":ok?"good":"bad"}"><b>${pending?"مقالي – يحتاج تقييم المعلم":ok?"إجابة صحيحة":"تحتاج مراجعة"}</b></p><p><b>إجابتك:</b> ${esc(picked)}</p><p><b>${pending?"نموذج الإجابة":"الإجابة الصحيحة"}:</b> ${esc(q.answer)}</p><p><b>${pending?"معيار التصحيح":"التعليل"}:</b> ${esc(q.e)}${q.t==="tf"&&!q.fixed?` · الصياغة الصحيحة: ${esc(pool.find(x=>x.id===q.id)?.q.replace("___",q.truth)||"")}`:""}</p>${q.v?`<p><b>مثال أو تطبيق:</b> ${esc(q.v)}</p>`:""}<p class="meta">${esc(source(lesson))}، ص ${q.p}</p><a href="#${q.g}">الرجوع إلى شرح ${esc(groupName(q.g))}</a></article>`;
+details+=`<article class="q ${pending?"pending":ok?"correct":"wrong"}"><h3>${i+1}. ${esc(q.q)}</h3><p class="${pending?"":ok?"good":"bad"}"><b>${pending?"مقالي – يحتاج تقييم المعلم":ok?"إجابة صحيحة":"تحتاج مراجعة"}</b></p><p><b>إجابتك:</b> ${esc(picked)}</p><p><b>${pending?"نموذج الإجابة":"الإجابة الصحيحة"}:</b> ${esc(q.answer)}</p><p><b>${pending?"معيار التصحيح":"التعليل"}:</b> ${esc(q.e)}${q.t==="tf"&&!q.fixed?` · الصياغة الصحيحة: ${esc(pool.find(x=>x.id===q.id)?.q.replace("___",q.truth)||"")}`:""}</p>${q.v?`<p><b>مثال أو تطبيق:</b> ${esc(q.v)}</p>`:""}<p class="meta">${esc(source(lesson))}، ص ${q.p}</p>${!pending&&!ok&&window.AlmoeenVisuals?window.AlmoeenVisuals.render(lesson.id,q.g,true):""}<a href="#${q.g}">الرجوع إلى شرح ${esc(groupName(q.g))}</a></article>`;
 });
 const weak=Object.keys(by).filter(g=>by[g].right<by[g].total),pendingCount=questions.length-total;
 save(lesson.id,{date:new Date().toISOString(),repair,right,total,weak,ids:questions.map(q=>q.id)});
