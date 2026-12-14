@@ -51,7 +51,7 @@ function save(id,row){store[id]=[row,...historyFor(id)].slice(0,30);try{localSto
 const date=s=>{try{return new Date(s).toLocaleDateString("ar-BH",{year:"numeric",month:"short",day:"numeric"});}catch(e){return s;}};
 const source=l=>l.source||"المنهج الدراسي للمستوى الأول";
 const lessonLink=id=>"?lesson="+id;
-const currentId=Number(new URLSearchParams(location.search).get("lesson"))||(location.hash&&location.hash!=="#home"&&location.hash!=="#progress"?6:0);
+const currentId=Number(new URLSearchParams(location.search).get("lesson"))||(["#lesson","#quiz","#basics","#opposites","#single","#identify","#strength","#summary"].includes(location.hash)?6:0);
 const lesson=lessons.find(l=>l.id===currentId);
 function historyMarkup(l){
 const history=historyFor(l.id);
