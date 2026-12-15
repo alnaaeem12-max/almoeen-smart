@@ -58,10 +58,9 @@
     window.gtag("js", new Date());
     window.gtag("set", Object.assign({ allow_google_signals: false, allow_ad_personalization_signals: false }, eventParams));
     window.gtag("config", measurementId, Object.assign({
-      send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+      send_page_view: true, allow_google_signals: false, allow_ad_personalization_signals: false,
       cookie_path: base, cookie_flags: "SameSite=Lax;Secure"
     }, eventParams));
-    send("page_view");
     const tag = document.createElement("script");
     tag.async = true;
     tag.referrerPolicy = "no-referrer";
