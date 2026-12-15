@@ -1,6 +1,6 @@
 window.AlmoeenVisuals = (function createVisuals(data){
 const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const source=id=>id===6?"كتاب المعين":"المنهج الدراسي للمستوى الأول";
+
 function svg(kind){
 const base=`<svg class="av-svg" viewBox="0 0 440 250" role="img" aria-label="رسم تخطيطي جانبي للفم والحلق، ليس رسمًا تشريحيًا دقيقًا" xmlns="http://www.w3.org/2000/svg"><path d="M62 47 Q113 8 205 29 Q279 44 314 80 L338 105 322 121 Q345 127 334 145 L315 151 Q326 166 310 182 Q289 218 238 225 L120 225 Q94 193 92 155 Q67 127 62 47Z" fill="#f4e3d6" stroke="#153f34" stroke-width="2.5"/><path d="M107 62 Q200 40 280 76 L309 100 Q243 96 197 99 Q143 99 126 127 L111 201 L94 201 Q102 150 107 62Z" fill="#fff" stroke="#b48e6e" stroke-width="2"/><path d="M126 128 Q193 110 246 125 L307 131 Q254 145 204 143 Q161 149 135 177 L118 204" fill="#fff" stroke="#153f34" stroke-width="2"/><path d="M128 178 Q152 150 200 150 Q253 151 302 142 Q282 176 229 186 Q165 196 128 178Z" fill="#c78576" stroke="#914e43" stroke-width="2"/><path d="M283 104 L301 106 300 124 287 122Z M289 148 L303 147 303 157 290 159Z" fill="#fff" stroke="#8a8175" stroke-width="1.5"/><path d="M311 128 L333 127 M310 145 L333 145" stroke="#a65e52" stroke-width="5" stroke-linecap="round"/>`;
 const dots=(a)=>a.map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="13" fill="#153f34" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">${n}</text>`).join("");
@@ -22,14 +22,14 @@ else if(kind==="tongue"){body=tongueMap()+cards(items);}
 else if(kind==="teeth"){body=teethMap()+`<div class="av-grid">${items.map(([a,b],i)=>`<div class="av-tile"><strong>${i+1} · ${e(a)}</strong><span>${e(b)}</span></div>`).join("")}</div>`;}
 else if(kind==="lips"){body=svg(kind)+`<p class="av-key">١: الخيشوم (الغنة) · ٢: الشفتان</p>`+cards(items);}
 else{body=cards(items,kind==="letters"?"av-letters":"");}
-return `<figure class="av-figure${compact?" av-compact":""}"><div class="av-head"><span>المُعين الذكي · لوحة تعليمية</span><h3>${e(title)}</h3></div><div class="av-body">${body}${note?`<p class="av-note">${e(note)}</p>`:""}</div><figcaption>رسم تعليمي مبسط من إعداد المنصة · ${source(id)}، ص ${e(p)}</figcaption></figure>`;}
+return `<figure class="av-figure${compact?" av-compact":""}"><div class="av-head"><span>المُعين الذكي · لوحة تعليمية</span><h3>${e(title)}</h3></div><div class="av-body">${body}${note?`<p class="av-note">${e(note)}</p>`:""}</div><figcaption>رسم تعليمي مبسط من إعداد المنصة</figcaption></figure>`;}
 function summary(id){const groups=Object.entries(data[id]||{});return groups.length?`<details class="av-review"><summary>الملخص البصري للدرس (${groups.length} لوحات)</summary>${groups.map(([g])=>render(id,g)).join("")}</details>`:"";}
 return {render,summary,data};
 })({
  "1": {
   "def": [
    "التجويد: مخرج وصفة",
-   "10",
+   "",
    "cards",
    [
     [
@@ -48,7 +48,7 @@ return {render,summary,data};
   ],
   "aim": [
    "لماذا نتعلم التجويد؟",
-   "12",
+   "",
    "cards",
    [
     [
@@ -71,7 +71,7 @@ return {render,summary,data};
   ],
   "trans": [
    "الرواية والطريق المعتمدان",
-   "8–9",
+   "",
    "flow",
    [
     [
@@ -90,7 +90,7 @@ return {render,summary,data};
   ],
   "pillars": [
    "أركان التجويد الأربعة",
-   "13",
+   "",
    "cards",
    [
     [
@@ -115,7 +115,7 @@ return {render,summary,data};
  "2": {
   "slow": [
    "مقياس مراتب التلاوة",
-   "14",
+   "",
    "speed",
    [
     [
@@ -139,7 +139,7 @@ return {render,summary,data};
   ],
   "middle": [
    "التدوير في الوسط",
-   "14",
+   "",
    "flow",
    [
     [
@@ -159,7 +159,7 @@ return {render,summary,data};
   ],
   "fast": [
    "السرعة ليست معيار الصحة",
-   "14",
+   "",
    "cards",
    [
     [
@@ -176,7 +176,7 @@ return {render,summary,data};
  "3": {
   "def": [
    "كيف تميز نوع اللحن؟",
-   "16–18",
+   "",
    "cards",
    [
     [
@@ -192,7 +192,7 @@ return {render,summary,data};
   ],
   "clear": [
    "خمس صور للحن الجلي",
-   "17",
+   "",
    "cards",
    [
     [
@@ -220,7 +220,7 @@ return {render,summary,data};
   ],
   "hidden": [
    "اللفظ ثابت والأداء يحتاج تصحيحًا",
-   "18",
+   "",
    "cards",
    [
     [
@@ -242,7 +242,7 @@ return {render,summary,data};
  "4": {
   "base": [
    "الاستعاذة والبسملة",
-   "19",
+   "",
    "cards",
    [
     [
@@ -258,7 +258,7 @@ return {render,summary,data};
   ],
   "start": [
    "أوجه ابتداء السورة (عدا التوبة)",
-   "20",
+   "",
    "paths",
    [
     [
@@ -286,7 +286,7 @@ return {render,summary,data};
   ],
   "between": [
    "أوجه البسملة بين سورتين",
-   "21",
+   "",
    "paths",
    [
     [
@@ -314,7 +314,7 @@ return {render,summary,data};
   ],
   "tawba": [
    "الأنفال ← التوبة",
-   "22",
+   "",
    "cards",
    [
     [
@@ -336,7 +336,7 @@ return {render,summary,data};
  "5": {
   "general": [
    "المخارج العامة الخمسة والخاصة السبعة عشر",
-   "24–25",
+   "",
    "count",
    [
     [
@@ -360,11 +360,11 @@ return {render,summary,data};
      "1"
     ]
    ],
-   "الجوف مخرج مقدر. المجموع: 17 مخرجًا خاصًا."
+   "الجوف والخيشوم مخرجان مقدران في التصنيف المعروض. المجموع 17."
   ],
   "throat": [
    "الجوف والحلق: من الصدر إلى الفم",
-   "26–29",
+   "",
    "throat",
    [
     [
@@ -388,7 +388,7 @@ return {render,summary,data};
   ],
   "tongue": [
    "خريطة مخارج اللسان العشرة",
-   "31–32",
+   "",
    "tongue",
    [
     [
@@ -424,7 +424,7 @@ return {render,summary,data};
      "ط د ت"
     ],
     [
-     "الطرف فوق الثنايا السفلى",
+     "الطرف بين الثنايا العليا والسفلى",
      "ص س ز"
     ],
     [
@@ -436,7 +436,7 @@ return {render,summary,data};
   ],
   "teeth": [
    "أسماء الأسنان من الأمام إلى الخلف",
-   "30",
+   "",
    "teeth",
    [
     [
@@ -468,7 +468,7 @@ return {render,summary,data};
   ],
   "lips": [
    "الشفتان والخيشوم",
-   "33–36",
+   "",
    "lips",
    [
     [
@@ -493,12 +493,60 @@ return {render,summary,data};
     ]
    ],
    "الهيئات مبسطة للتوضيح؛ اضبط النطق بالتلقي من المعلم."
+  ],
+  "labels": [
+   "ألقاب الحروف",
+   "",
+   "cards",
+   [
+    [
+     "جوفية",
+     "حروف المد"
+    ],
+    [
+     "حلقية",
+     "ء هـ ع ح غ خ"
+    ],
+    [
+     "لهوية",
+     "ق ك"
+    ],
+    [
+     "شجرية",
+     "ج ش ي غير المدية"
+    ],
+    [
+     "حافية",
+     "ض"
+    ],
+    [
+     "طرفية",
+     "ل ن ر"
+    ],
+    [
+     "نطعية",
+     "ط د ت"
+    ],
+    [
+     "أسلية",
+     "ص س ز"
+    ],
+    [
+     "لثوية",
+     "ث ذ ظ"
+    ],
+    [
+     "شفوية",
+     "ف و غير المدية ب م"
+    ]
+   ],
+   "تسمية المجموعة ترتبط بموضع خروج الحروف."
   ]
  },
  "6": {
   "basics": [
    "المخرج والصفة: أين وكيف؟",
-   "43–44",
+   "",
    "cards",
    [
     [
@@ -522,7 +570,7 @@ return {render,summary,data};
   ],
   "opposites": [
    "خمس مجموعات لاستخراج الصفات",
-   "44–47",
+   "",
    "pairs",
    [
     [
@@ -551,11 +599,11 @@ return {render,summary,data};
      "فر من لب"
     ]
    ],
-   "كل مطبق مستعلٍ، وليس كل مستعلٍ مطبقًا."
+   "عشر صفات متضادة في خمس مجموعات، والتوسط صفة بينية."
   ],
   "single": [
    "الصفات التي لا ضد لها",
-   "47–48",
+   "",
    "cards",
    [
     [
@@ -585,17 +633,13 @@ return {render,summary,data};
     [
      "الاستطالة",
      "ض"
-    ],
-    [
-     "الغنة",
-     "ن م"
     ]
    ],
-   "كتاب المعين يذكر خلافًا في عدّ الغنة من الصفات اللازمة أو العارضة."
+   "سبع صفات في التقسيم المشهور المعروض؛ الغنة تدرس في الدرس التاسع."
   ],
   "identify": [
    "خطوات استخراج صفات الحرف",
-   "49–52",
+   "",
    "flow",
    [
     [
@@ -627,24 +671,28 @@ return {render,summary,data};
   ],
   "strength": [
    "قوة الحرف: عدّ الصفات",
-   "50، 53",
+   "",
    "cards",
    [
     [
-     "الطاء",
-     "جميع صفاتها قوية بحسب الكتاب"
-    ],
-    [
-     "التاء",
-     "صفتان قويتان وثلاث ضعيفة"
+     "الطاء والقاف",
+     "من الحروف الأقوى"
     ],
     [
      "الفاء",
-     "جميع صفاتها ضعيفة بحسب الكتاب"
+     "من الحروف الأضعف"
+    ],
+    [
+     "11 صفة",
+     "قوية"
+    ],
+    [
+     "6 صفات",
+     "ضعيفة"
     ],
     [
      "التوسط",
-     "لا قوي ولا ضعيف"
+     "صفة بينية"
     ]
    ],
    "لا تستخدم قوة الصوت وحدها لتحديد قوة الحرف."
@@ -653,7 +701,7 @@ return {render,summary,data};
  "7": {
   "base": [
    "النون الساكنة والتنوين: أربعة أحكام",
-   "47–48",
+   "",
    "cards",
    [
     [
@@ -677,7 +725,7 @@ return {render,summary,data};
   ],
   "show": [
    "حروف الإظهار الحلقي",
-   "49–50",
+   "",
    "cards",
    [
     [
@@ -697,7 +745,7 @@ return {render,summary,data};
   ],
   "merge": [
    "الإدغام: فرعان",
-   "51–53",
+   "",
    "cards",
    [
     [
@@ -713,11 +761,11 @@ return {render,summary,data};
      "دنيا، بنيان، صنوان، قنوان"
     ]
    ],
-   "الإدغام في القاعدة العامة في كلمتين. تُراجع المواضع الخاصة بالرواية مع المعلم."
+   "القاعدة العامة: الإدغام بين كلمتين؛ وتراعى المواضع الخاصة بالرواية."
   ],
   "flip": [
    "خطوات الإقلاب",
-   "54–55",
+   "",
    "flow",
    [
     [
@@ -737,7 +785,7 @@ return {render,summary,data};
   ],
   "hide": [
    "حروف الإخفاء الحقيقي الخمسة عشر",
-   "57",
+   "",
    "letters",
    [
     [
@@ -801,13 +849,13 @@ return {render,summary,data};
      ""
     ]
    ],
-   "﴿مِنْ قَرَارٍ﴾ (إبراهيم: 26). اعتمدت حروف وأمثلة جدول ص 57."
+   "مثال: ﴿مِنْ شَرِّ﴾ (الفلق: 2)."
   ]
  },
  "8": {
   "base": [
    "مْ + الحرف التالي",
-   "59",
+   "",
    "cards",
    [
     [
@@ -826,7 +874,7 @@ return {render,summary,data};
   ],
   "hide": [
    "الإخفاء الشفوي",
-   "59، 61",
+   "",
    "flow",
    [
     [
@@ -846,7 +894,7 @@ return {render,summary,data};
   ],
   "merge": [
    "إدغام متماثلين صغير",
-   "59–60",
+   "",
    "flow",
    [
     [
@@ -866,7 +914,7 @@ return {render,summary,data};
   ],
   "show": [
    "الإظهار الشفوي",
-   "62–63",
+   "",
    "cards",
    [
     [
@@ -888,7 +936,7 @@ return {render,summary,data};
  "9": {
   "def": [
    "موضع الغنة",
-   "64",
+   "",
    "lips",
    [
     [
@@ -904,11 +952,11 @@ return {render,summary,data};
      "موضع خروج الغنة"
     ]
    ],
-   "الرسم تخطيطي، ولا يقيس الأداء الصوتي."
+   "الغنة ملازمة للنون والميم، وتتفاوت في الظهور: المشدد، المدغم، المخفي، الساكن المظهر، المتحرك."
   ],
   "rule": [
    "مقدار غنة المشددتين",
-   "64",
+   "",
    "count",
    [
     [
@@ -920,11 +968,11 @@ return {render,summary,data};
      "2"
     ]
    ],
-   "الغنة واجبة بمقدار حركتين. ليست مدة ثابتة بالثواني؛ تضبط بالمشافهة."
+   "مقدار غنة المشددتين حركتان في الوصل والوقف؛ تضبط بالمشافهة."
   ],
   "apply": [
    "أمثلة للمشددتين",
-   "64",
+   "",
    "cards",
    [
     [
