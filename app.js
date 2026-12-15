@@ -36,7 +36,7 @@ function chooseQuiz(pool,previous=[],weak=[],repair=false){
     return q;
   });
 }
-function app(){
+async function app(){
 const lessons=window.LESSON_DATA.sort((a,b)=>a.id-b.id);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -45,9 +45,11 @@ const equivalents={"1":["واحد","واحدة"],"2":["اثنان","اثنتان
 function matches(q,a){const aliases=[q.answer,...(q.aliases||[])];for(const [k,vs] of Object.entries(equivalents)){if([k,...vs].some(v=>norm(v)===norm(q.answer)))aliases.push(k,...vs);}
 return aliases.some(x=>norm(x)===norm(a)||norm(x).replace(/^ال/,"")===norm(a).replace(/^ال/,""));}
 const storageKey="almoeen-progress-v2";
-let store={},storageOK=true;try{const raw=JSON.parse(localStorage.getItem(storageKey)||"{}");if(raw&&typeof raw==="object"&&!Array.isArray(raw))store=raw;}catch(e){storageOK=false;}
+const member=window.AlmoeenMembers;let signedIn=false;
+try{signedIn=!!(await member?.init());}catch(e){document.getElementById("home").textContent="تعذر التحقق من الحساب. أعد تحميل الصفحة أو افتح حسابك.";return;}
+let store={},storageOK=true;try{if(signedIn){store=await member.history();}else{const raw=JSON.parse(localStorage.getItem(storageKey)||"{}");if(raw&&typeof raw==="object"&&!Array.isArray(raw))store=raw;}}catch(e){storageOK=false;}
 function historyFor(id){return Array.isArray(store[id])?store[id]:[];}
-function save(id,row){store[id]=[row,...historyFor(id)].slice(0,30);try{localStorage.setItem(storageKey,JSON.stringify(store));}catch(e){storageOK=false;}}
+async function save(id,row){if(signedIn){const attemptId=crypto.randomUUID();try{await member.save(id,row,attemptId);store[id]=[row,...historyFor(id)].slice(0,30);return {ok:true,message:"حُفظت نتيجتك في حسابك الشخصي."};}catch(e){return {ok:false,message:"لم تُحفظ النتيجة في حسابك بسبب مشكلة اتصال أو صلاحية. يمكنك طباعة التقرير."};}}store[id]=[row,...historyFor(id)].slice(0,30);try{localStorage.setItem(storageKey,JSON.stringify(store));return {ok:true,message:"حُفظ ملخص المحاولة على هذا المتصفح فقط."};}catch(e){storageOK=false;return {ok:false,message:"لم تُحفظ النتيجة محليًا؛ يمكنك طباعة التقرير."};}}
 const date=s=>{try{return new Date(s).toLocaleDateString("ar-BH",{year:"numeric",month:"short",day:"numeric"});}catch(e){return s;}};
 
 const lessonLink=id=>"?lesson="+id;
@@ -55,15 +57,16 @@ const currentId=Number(new URLSearchParams(location.search).get("lesson"))||(["#
 const lesson=lessons.find(l=>l.id===currentId);
 function historyMarkup(l){
 const history=historyFor(l.id);
-return history.length?`<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المصحح آليًا</th><th>محاور للمراجعة</th></tr></thead><tbody>${history.slice(0,10).map(h=>`<tr><td>${esc(date(h.date))}</td><td>${h.repair?"علاجي":"اختبار كامل"}</td><td>${h.right}/${h.total} (${Math.round(h.right/h.total*100)}%)</td><td>${esc((h.weak||[]).map(g=>l.sections.find(s=>s[0]===g)?.[1]||g).join("، ")||"لا أخطاء آلية")}</td></tr>`).join("")}</tbody></table></div>`:"<p class='meta'>لا توجد محاولات مسجلة على هذا المتصفح بعد.</p>";
+return history.length?`<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المصحح آليًا</th><th>محاور للمراجعة</th></tr></thead><tbody>${history.slice(0,10).map(h=>`<tr><td>${esc(date(h.date))}</td><td>${h.repair?"علاجي":"اختبار كامل"}</td><td>${h.right}/${h.total} (${Math.round(h.right/h.total*100)}%)</td><td>${esc((h.weak||[]).map(g=>l.sections.find(s=>s[0]===g)?.[1]||g).join("، ")||"لا أخطاء آلية")}</td></tr>`).join("")}</tbody></table></div>`:"<p class='meta'>لا توجد محاولات معروضة بعد.</p>";
 }
 function home(){
 const attempted=lessons.filter(l=>historyFor(l.id).length).length;
 $("lessonList").innerHTML=lessons.map(l=>{const last=historyFor(l.id)[0];return `<article class="card active"><span class="meta">الدرس ${l.id}</span><h3>${esc(l.title)}</h3><span class="tag">شرح واختبار</span><p class="meta">شرح مستقل · مراجعة تفاعلية</p>${last?`<p>آخر نتيجة آلية: <b>${last.right}/${last.total}</b></p>`:`<p class="meta">20 سؤالًا في كل اختبار</p>`}<a class="button" href="${lessonLink(l.id)}">فتح الدرس ←</a></article>`;}).join("");
 $("completedCount").textContent=attempted;
 $("progressHistory").innerHTML=lessons.filter(l=>historyFor(l.id).length).map(l=>`<details><summary>${esc(l.title)}</summary>${historyMarkup(l)}</details>`).join("")||"<p>ابدأ أي درس لتظهر نتائج محاولاتك هنا.</p>";
-$("storageNote").textContent=storageOK?"سجل مجهول محليًا في هذا المتصفح فقط؛ ليس سجلًا إداريًا ولا ينتقل بين الأجهزة.":"قد يمنع المتصفح التخزين المحلي؛ لا تعتمد على حفظ النتائج بعد الإغلاق.";
-$("clearHistory").onclick=()=>{if(!confirm("حذف سجل المحاولات من هذا المتصفح فقط؟"))return;store={};try{localStorage.removeItem(storageKey)}catch(e){storageOK=false}home();};
+$("storageNote").textContent=signedIn?(storageOK?"سجل حسابك الخاص؛ يمكنك الاطلاع عليه من أجهزتك المختلفة.":"تعذر تحميل السجل السابق من الحساب.") : storageOK?"سجل مجهول محليًا في هذا المتصفح فقط؛ ليس سجلًا إداريًا ولا ينتقل بين الأجهزة.":"قد يمنع المتصفح التخزين المحلي؛ لا تعتمد على حفظ النتائج بعد الإغلاق.";
+$("clearHistory").hidden=signedIn;
+$("clearHistory").onclick=()=>{if(signedIn)return;if(!confirm("حذف سجل المحاولات من هذا المتصفح فقط؟"))return;store={};try{localStorage.removeItem(storageKey)}catch(e){storageOK=false}home();};
 }
 if(!lesson){home();return;}
 $("home").hidden=true;$("lesson").hidden=false;
@@ -102,20 +105,20 @@ $("error").textContent="";$("submitQuiz").disabled=false;update();
 function getAnswers(){const d=new FormData(form);return questions.map((q,i)=>String(d.get("q"+i)??"").trim());}
 function update(){let n=getAnswers().filter(Boolean).length;$("progressText").textContent=n+" / "+questions.length;$("progressFill").style.width=(questions.length?n/questions.length*100:0)+"%";}
 form.addEventListener("input",update);form.addEventListener("change",update);
-form.addEventListener("submit",e=>{
+form.addEventListener("submit",async e=>{
 e.preventDefault();if(submitted)return;
 const ans=getAnswers(),missing=ans.findIndex(x=>!x);if(missing>=0){$("error").textContent="يرجى إكمال السؤال "+(missing+1)+" قبل التسليم.";form.querySelector("[name=q"+missing+"]").focus();return;}
-submitted=true;$("error").textContent="";let right=0,total=0,by={},details="";
+submitted=true;$("submitQuiz").disabled=true;$("error").textContent="جاري التصحيح والحفظ...";let right=0,total=0,by={},details="";
 questions.forEach((q,i)=>{
 const pending=q.t==="essay",picked=q.options?q.options[Number(ans[i])]:ans[i],ok=!pending&&(q.t==="fill"?matches(q,picked):picked===q.answer);
 if(!pending){total++;right+=Number(ok);by[q.g]??={right:0,total:0};by[q.g].total++;by[q.g].right+=Number(ok);}
 details+=`<article class="q ${pending?"pending":ok?"correct":"wrong"}"><h3>${i+1}. ${esc(q.q)}</h3><p class="${pending?"":ok?"good":"bad"}"><b>${pending?"مقالي – يحتاج تقييم المعلم":ok?"إجابة صحيحة":"تحتاج مراجعة"}</b></p><p><b>إجابتك:</b> ${esc(picked)}</p><p><b>${pending?"نموذج الإجابة":"الإجابة الصحيحة"}:</b> ${esc(q.answer)}</p><p><b>${pending?"معيار التصحيح":"التعليل"}:</b> ${esc(q.e)}${q.t==="tf"&&!q.fixed?` · الصياغة الصحيحة: ${esc(pool.find(x=>x.id===q.id)?.q.replace("___",q.truth)||"")}`:""}</p>${q.v?`<p><b>مثال أو تطبيق:</b> ${esc(q.v)}</p>`:""}${!pending&&!ok&&window.AlmoeenVisuals?window.AlmoeenVisuals.render(lesson.id,q.g,true):""}<a href="#${q.g}">الرجوع إلى شرح ${esc(groupName(q.g))}</a></article>`;
 });
 const weak=Object.keys(by).filter(g=>by[g].right<by[g].total),pendingCount=questions.length-total;
-save(lesson.id,{date:new Date().toISOString(),repair,right,total,weak,ids:questions.map(q=>q.id)});
+const saved=await save(lesson.id,{date:new Date().toISOString(),repair,right,total,weak,ids:questions.map(q=>q.id)});$("error").textContent="";
 $("lessonHistoryContent").innerHTML=historyMarkup(lesson);
 const areas=Object.entries(by).map(([g,s])=>`<div class="mini"><b>${esc(groupName(g))}</b> · ${s.right}/${s.total}<div class="progress"><div style="width:${s.right/s.total*100}%"></div></div>${s.right<s.total?`<a href="#${g}">راجع الفقرة المناسبة</a>`:"<span class='meta'>صحيح في أسئلة الجولة</span>"}</div>`).join("");
-results.innerHTML=`<div class="panel"><h2>تقرير المعلم – ${esc(lesson.title)}</h2><div class="score" dir="ltr">${right} / ${total}</div><p><b>${Math.round(right/total*100)}% في الجزء المصحح آليًا</b> · ${total-right} إجابة تحتاج مراجعة${pendingCount?" · "+pendingCount+" مقالي بانتظار تقييم المعلم":""}.</p><p>${pendingCount?"لا تُعتمد الدرجة النهائية من 20 حتى تقييم المقاليات. ":""}النتيجة تدريبية وقد تحتاج إجابات الإكمال المختلفة في الصياغة مراجعة بشرية.</p><h3>مستواك حسب المحاور</h3><div class="two">${areas}</div><p class="meta">${storageOK?"حُفظ ملخص المحاولة على هذا المتصفح فقط.":"التخزين المحلي غير متاح؛ النتيجة معروضة دون ضمان حفظها."}</p><div class="actions no-print"><button class="button secondary" id="printResult">طباعة التقرير</button><button class="button secondary" id="retry">اختبار كامل جديد</button>${weak.length?'<button class="button gold" id="repair">اختبار علاجي لنقاط الضعف</button>':""}</div></div><h2 style="margin-top:24px">التصحيح التفصيلي لجميع الأسئلة</h2>${details}`;
+results.innerHTML=`<div class="panel"><h2>تقرير المعلم – ${esc(lesson.title)}</h2><div class="score" dir="ltr">${right} / ${total}</div><p><b>${Math.round(right/total*100)}% في الجزء المصحح آليًا</b> · ${total-right} إجابة تحتاج مراجعة${pendingCount?" · "+pendingCount+" مقالي بانتظار تقييم المعلم":""}.</p><p>${pendingCount?"لا تُعتمد الدرجة النهائية من 20 حتى تقييم المقاليات. ":""}النتيجة تدريبية وقد تحتاج إجابات الإكمال المختلفة في الصياغة مراجعة بشرية.</p><h3>مستواك حسب المحاور</h3><div class="two">${areas}</div><p class="meta">${esc(saved.message)}</p><div class="actions no-print"><button class="button secondary" id="printResult">طباعة التقرير</button><button class="button secondary" id="retry">اختبار كامل جديد</button>${weak.length?'<button class="button gold" id="repair">اختبار علاجي لنقاط الضعف</button>':""}</div></div><h2 style="margin-top:24px">التصحيح التفصيلي لجميع الأسئلة</h2>${details}`;
 results.hidden=false;form.querySelectorAll("input,textarea,button").forEach(x=>x.disabled=true);
 $("printResult").onclick=()=>window.print();
 $("retry").onclick=()=>{start();$("quiz").scrollIntoView();};
