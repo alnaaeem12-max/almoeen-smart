@@ -49,7 +49,7 @@ let store={},storageOK=true;try{const raw=JSON.parse(localStorage.getItem(storag
 function historyFor(id){return Array.isArray(store[id])?store[id]:[];}
 function save(id,row){store[id]=[row,...historyFor(id)].slice(0,30);try{localStorage.setItem(storageKey,JSON.stringify(store));}catch(e){storageOK=false;}}
 const date=s=>{try{return new Date(s).toLocaleDateString("ar-BH",{year:"numeric",month:"short",day:"numeric"});}catch(e){return s;}};
-const source=l=>l.source||"المنهج الدراسي للمستوى الأول";
+
 const lessonLink=id=>"?lesson="+id;
 const currentId=Number(new URLSearchParams(location.search).get("lesson"))||(["#lesson","#quiz","#basics","#opposites","#single","#identify","#strength","#summary"].includes(location.hash)?6:0);
 const lesson=lessons.find(l=>l.id===currentId);
@@ -59,7 +59,7 @@ return history.length?`<div class="tablewrap"><table><thead><tr><th>التاري
 }
 function home(){
 const attempted=lessons.filter(l=>historyFor(l.id).length).length;
-$("lessonList").innerHTML=lessons.map(l=>{const last=historyFor(l.id)[0];return `<article class="card active"><span class="meta">الدرس ${l.id}</span><h3>${esc(l.title)}</h3><span class="tag">شرح واختبار</span><p class="meta">${esc(source(l))} · ص ${esc(l.pages)}</p>${last?`<p>آخر نتيجة آلية: <b>${last.right}/${last.total}</b></p>`:`<p class="meta">20 سؤالًا في كل اختبار</p>`}<a class="button" href="${lessonLink(l.id)}">فتح الدرس ←</a></article>`;}).join("");
+$("lessonList").innerHTML=lessons.map(l=>{const last=historyFor(l.id)[0];return `<article class="card active"><span class="meta">الدرس ${l.id}</span><h3>${esc(l.title)}</h3><span class="tag">شرح واختبار</span><p class="meta">شرح مستقل · مراجعة تفاعلية</p>${last?`<p>آخر نتيجة آلية: <b>${last.right}/${last.total}</b></p>`:`<p class="meta">20 سؤالًا في كل اختبار</p>`}<a class="button" href="${lessonLink(l.id)}">فتح الدرس ←</a></article>`;}).join("");
 $("completedCount").textContent=attempted;
 $("progressHistory").innerHTML=lessons.filter(l=>historyFor(l.id).length).map(l=>`<details><summary>${esc(l.title)}</summary>${historyMarkup(l)}</details>`).join("")||"<p>ابدأ أي درس لتظهر نتائج محاولاتك هنا.</p>";
 $("storageNote").textContent=storageOK?"سجل مجهول محليًا في هذا المتصفح فقط؛ ليس سجلًا إداريًا ولا ينتقل بين الأجهزة.":"قد يمنع المتصفح التخزين المحلي؛ لا تعتمد على حفظ النتائج بعد الإغلاق.";
@@ -69,9 +69,9 @@ if(!lesson){home();return;}
 $("home").hidden=true;$("lesson").hidden=false;
 document.title=lesson.title+" | المُعين الذكي";
 $("lessonTitle").textContent=lesson.title;$("lessonMeta").textContent="المستوى الأول / الدرس "+lesson.id;
-$("reference").textContent="المصدر: "+source(lesson)+"، ص "+lesson.pages+". الشرح ميسّر والتدريبات من إعداد المنصة، وتحتاج مراجعة المعلم قبل الاعتماد.";
+$("reference").textContent="شرح تعليمي مستقل وتدريبات من إعداد المنصة، ضمن الموضوعات التي تناولها ملخص عمدة البيان في تجويد القرآن. المحتوى للمراجعة ويحتاج اعتماد المعلم.";
 $("lessonNav").innerHTML=lesson.sections.map(s=>`<a href="#${s[0]}">${esc(s[1])}</a>`).join("")+'<a href="#quiz">الاختبار</a><a href="#lessonHistory">سجل المحاولات</a>';
-$("chapters").innerHTML=lesson.sections.map((s,i)=>lesson.id===6?window.ATTR_HTML[s[0]]:`<section id="${s[0]}" class="panel chapter"><h2>${String(i+1).padStart(2,"0")} · ${esc(s[1])}</h2><p>${esc(s[2])}</p>${s[3]?`<div class="mini"><b>تطبيق ومثال</b><p>${esc(s[3])}</p></div>`:""}</section>`).join("");
+$("chapters").innerHTML=lesson.sections.map((s,i)=>`<section id="${s[0]}" class="panel chapter"><h2>${String(i+1).padStart(2,"0")} · ${esc(s[1])}</h2><p>${esc(s[2])}</p>${s[3]?`<div class="mini"><b>تطبيق ومثال</b><p>${esc(s[3])}</p></div>`:""}</section>`).join("");
 const pool=createPool(lesson,window.ATTR_Q||[]);
 $("poolCount").textContent=pool.length+" صيغة تدريبية";
 $("lessonHistoryContent").innerHTML=historyMarkup(lesson);
@@ -109,7 +109,7 @@ submitted=true;$("error").textContent="";let right=0,total=0,by={},details="";
 questions.forEach((q,i)=>{
 const pending=q.t==="essay",picked=q.options?q.options[Number(ans[i])]:ans[i],ok=!pending&&(q.t==="fill"?matches(q,picked):picked===q.answer);
 if(!pending){total++;right+=Number(ok);by[q.g]??={right:0,total:0};by[q.g].total++;by[q.g].right+=Number(ok);}
-details+=`<article class="q ${pending?"pending":ok?"correct":"wrong"}"><h3>${i+1}. ${esc(q.q)}</h3><p class="${pending?"":ok?"good":"bad"}"><b>${pending?"مقالي – يحتاج تقييم المعلم":ok?"إجابة صحيحة":"تحتاج مراجعة"}</b></p><p><b>إجابتك:</b> ${esc(picked)}</p><p><b>${pending?"نموذج الإجابة":"الإجابة الصحيحة"}:</b> ${esc(q.answer)}</p><p><b>${pending?"معيار التصحيح":"التعليل"}:</b> ${esc(q.e)}${q.t==="tf"&&!q.fixed?` · الصياغة الصحيحة: ${esc(pool.find(x=>x.id===q.id)?.q.replace("___",q.truth)||"")}`:""}</p>${q.v?`<p><b>مثال أو تطبيق:</b> ${esc(q.v)}</p>`:""}<p class="meta">${esc(source(lesson))}، ص ${q.p}</p>${!pending&&!ok&&window.AlmoeenVisuals?window.AlmoeenVisuals.render(lesson.id,q.g,true):""}<a href="#${q.g}">الرجوع إلى شرح ${esc(groupName(q.g))}</a></article>`;
+details+=`<article class="q ${pending?"pending":ok?"correct":"wrong"}"><h3>${i+1}. ${esc(q.q)}</h3><p class="${pending?"":ok?"good":"bad"}"><b>${pending?"مقالي – يحتاج تقييم المعلم":ok?"إجابة صحيحة":"تحتاج مراجعة"}</b></p><p><b>إجابتك:</b> ${esc(picked)}</p><p><b>${pending?"نموذج الإجابة":"الإجابة الصحيحة"}:</b> ${esc(q.answer)}</p><p><b>${pending?"معيار التصحيح":"التعليل"}:</b> ${esc(q.e)}${q.t==="tf"&&!q.fixed?` · الصياغة الصحيحة: ${esc(pool.find(x=>x.id===q.id)?.q.replace("___",q.truth)||"")}`:""}</p>${q.v?`<p><b>مثال أو تطبيق:</b> ${esc(q.v)}</p>`:""}${!pending&&!ok&&window.AlmoeenVisuals?window.AlmoeenVisuals.render(lesson.id,q.g,true):""}<a href="#${q.g}">الرجوع إلى شرح ${esc(groupName(q.g))}</a></article>`;
 });
 const weak=Object.keys(by).filter(g=>by[g].right<by[g].total),pendingCount=questions.length-total;
 save(lesson.id,{date:new Date().toISOString(),repair,right,total,weak,ids:questions.map(q=>q.id)});
