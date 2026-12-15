@@ -55,6 +55,7 @@ const date=s=>{try{return new Date(s).toLocaleDateString("ar-BH",{year:"numeric"
 const lessonLink=id=>"?lesson="+id;
 const currentId=Number(new URLSearchParams(location.search).get("lesson"))||(["#lesson","#quiz","#basics","#opposites","#single","#identify","#strength","#summary"].includes(location.hash)?6:0);
 const lesson=lessons.find(l=>l.id===currentId);
+if(member?.client&&signedIn){const initialUser=member.user.id;member.client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||(session?.user?.id&&session.user.id!==initialUser)){document.body.replaceChildren();location.replace("account.html");}});}
 function historyMarkup(l){
 const history=historyFor(l.id);
 return history.length?`<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المصحح آليًا</th><th>محاور للمراجعة</th></tr></thead><tbody>${history.slice(0,10).map(h=>`<tr><td>${esc(date(h.date))}</td><td>${h.repair?"علاجي":"اختبار كامل"}</td><td>${h.right}/${h.total} (${Math.round(h.right/h.total*100)}%)</td><td>${esc((h.weak||[]).map(g=>l.sections.find(s=>s[0]===g)?.[1]||g).join("، ")||"لا أخطاء آلية")}</td></tr>`).join("")}</tbody></table></div>`:"<p class='meta'>لا توجد محاولات معروضة بعد.</p>";
@@ -78,6 +79,7 @@ $("chapters").innerHTML=lesson.sections.map((s,i)=>`<section id="${s[0]}" class=
 const pool=createPool(lesson,window.ATTR_Q||[]);
 $("poolCount").textContent=pool.length+" صيغة تدريبية";
 $("lessonHistoryContent").innerHTML=historyMarkup(lesson);
+const historyNote=document.querySelector("#lessonHistory > p.meta");if(historyNote)historyNote.textContent=signedIn?"يعرض هذا القسم محاولات حسابك الشخصي المحفوظة.":"يحفظ المتصفح محاولات الزائر محليًا فقط."
 if(window.AlmoeenVisuals){
 lesson.sections.forEach(([g])=>{const section=document.getElementById(g);if(section)section.insertAdjacentHTML("beforeend",window.AlmoeenVisuals.render(lesson.id,g));});
 $("chapters").insertAdjacentHTML("afterend",window.AlmoeenVisuals.summary(lesson.id));
