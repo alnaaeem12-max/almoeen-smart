@@ -2,7 +2,6 @@
 const $=id=>document.getElementById(id), m=window.AlmoeenMembers, status=(s,kind="info")=>{const el=$("status");el.textContent=s;el.dataset.kind=kind;el.hidden=!s;};
 if(!m?.ready){status("خدمة العضويات غير مفعّلة بعد. لا يمكن إنشاء حساب أو حفظ بيانات في النسخة الحالية.");return;}
 const c=m.client, redirect=new URL("account.html",location.href);redirect.search="";redirect.hash="";
-let inviteToken="";try{inviteToken=sessionStorage.getItem("almoeen-pilot-invite")||"";}catch{}if(window.almoeenPilotInvite)inviteToken=window.almoeenPilotInvite;if(!/^[a-f0-9]{32}$/.test(inviteToken))inviteToken="";
 const titles=["مقدمة التجويد","مراتب التلاوة","اللحن الجلي والخفي","الاستعاذة والبسملة","مخارج الحروف","صفات الحروف","النون الساكنة والتنوين","الميم الساكنة","النون والميم المشددتان"];
 let mode="login", recovery=location.hash.includes("type=recovery");
 c.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"&&!$("profile").hidden){document.body.replaceChildren();location.replace(redirect.href);return;}if(event==="PASSWORD_RECOVERY"){recovery=true;$("auth").hidden=true;$("profile").hidden=true;$("dashboard").hidden=true;$("recover").hidden=false;status("اختر كلمة مرور جديدة.");}});
@@ -18,12 +17,11 @@ function showMailNotice(kind,email){
  $("mailTitle").focus();panel.scrollIntoView({block:"start",behavior:"smooth"});
 }
 if($("mailBack"))$("mailBack").onclick=()=>{$("mailNotice").hidden=true;$("auth").hidden=false;setMode("login");status("");$("email").focus();};
-async function busy(button,fn){const controls=button.id==="submit"?[$("submit"),$("toggle"),$("reset")]:[button];controls.forEach(el=>el.disabled=true);try{await fn();}catch(e){const rate=e?.status===429||["over_email_send_rate_limit","over_request_rate_limit"].includes(e?.code);status(rate?"تم بلوغ حد طلبات البريد مؤقتًا. حاول لاحقًا ولا تكرر الإرسال الآن.":mode==="signup"&&e?.status===403?"رابط الدعوة غير صالح أو استُخدم أو انتهت صلاحيته. تواصل مع اللجنة.":"لم تكتمل العملية. تحقق من البيانات والاتصال وحاول مجددًا.","error");$("status").scrollIntoView({block:"nearest"});}finally{controls.forEach(el=>el.disabled=false);}}
+async function busy(button,fn){const controls=button.id==="submit"?[$("submit"),$("toggle"),$("reset")]:[button];controls.forEach(el=>el.disabled=true);try{await fn();}catch(e){const rate=e?.status===429||["over_email_send_rate_limit","over_request_rate_limit"].includes(e?.code);status(rate?"تم بلوغ حد طلبات البريد مؤقتًا. حاول لاحقًا ولا تكرر الإرسال الآن.":"لم تكتمل العملية. تحقق من البيانات والاتصال وحاول مجددًا.","error");$("status").scrollIntoView({block:"nearest"});}finally{controls.forEach(el=>el.disabled=false);}}
 $("authForm").onsubmit=e=>{e.preventDefault();busy($("submit"),async()=>{
  const email=$("email").value.trim(),password=$("password").value;let r;
- if(mode==="signup"&&!inviteToken){status("التسجيل التجريبي يتطلب رابط دعوة خاصًا. افتح الرابط الذي أرسلته لك اللجنة.","error");return;}
- if(mode==="reset"){r=await c.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});if(r.error)throw r.error;showMailNotice("reset",email);return;}
- if(mode==="signup"){r=await c.auth.signUp({email,password,options:{emailRedirectTo:redirect.href,data:{display_name:$("name").value.trim(),pilot_invite:inviteToken}}});if(r.error)throw r.error;inviteToken="";try{sessionStorage.removeItem("almoeen-pilot-invite")}catch{}if(!r.data.session){showMailNotice("signup",email);return;}}
+  if(mode==="reset"){r=await c.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});if(r.error)throw r.error;showMailNotice("reset",email);return;}
+ if(mode==="signup"){r=await c.auth.signUp({email,password,options:{emailRedirectTo:redirect.href,data:{display_name:$("name").value.trim()}}});if(r.error)throw r.error;if(!r.data.session){showMailNotice("signup",email);return;}}
  else{r=await c.auth.signInWithPassword({email,password});if(r.error)throw r.error;}
  location.replace(redirect.href);
 });};
@@ -32,7 +30,7 @@ $("logout").onclick=()=>busy($("logout"),async()=>{const r=await c.auth.signOut(
 try{
  const user=await m.init();
  if(recovery&&user){$("recover").hidden=false;status("اختر كلمة مرور جديدة.");return;}
- if(!user){$("auth").hidden=false;let changed=false;try{changed=sessionStorage.getItem("almoeen-password-reset-done")==="1";sessionStorage.removeItem("almoeen-password-reset-done");}catch(e){}if(inviteToken&&!changed){setMode("signup");status("مرحبًا بك في تجربة المُعين الذكي. أدخل اسمك وبريدك وكلمة مرورك لإنشاء الحساب.");}else{status(changed?"تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.":"","success");}return;}
+ if(!user){$("auth").hidden=false;let changed=false;try{changed=sessionStorage.getItem("almoeen-password-reset-done")==="1";sessionStorage.removeItem("almoeen-password-reset-done");}catch(e){}status(changed?"تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.":"","success");return;}
  $("profile").hidden=false;$("memberEmail").textContent=user.email||"";
  const p=await c.from("student_profiles").select("display_name").eq("user_id",user.id).maybeSingle();if(p.error)throw p.error;
  let name=p.data?.display_name||String(user.user_metadata?.display_name||"طالب").trim().slice(0,100)||"طالب";
